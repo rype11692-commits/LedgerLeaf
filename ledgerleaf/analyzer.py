@@ -76,3 +76,22 @@ def export_transactions(transactions: Iterable[Transaction], path: str | Path) -
         writer.writerow(["Date", "Description", "Amount", "Category"])
         for txn in transactions:
             writer.writerow([txn.date.isoformat(), txn.description, f"{txn.amount:.2f}", txn.category])
+
+
+def filter_transactions(transactions: Iterable[Transaction],
+                        start_date: date | str | None = None,
+                        end_date: date | str | None = None) -> list[Transaction]:
+    """Return transactions within an optional inclusive date range."""
+    if isinstance(start_date, str):
+        start_date = parse_date(start_date)
+    if isinstance(end_date, str):
+        end_date = parse_date(end_date)
+
+    if start_date and end_date and start_date > end_date:
+        raise ValueError("Start date cannot be after end date.")
+
+    return [
+        txn for txn in transactions
+        if (start_date is None or txn.date >= start_date)
+        and (end_date is None or txn.date <= end_date)
+    ]
