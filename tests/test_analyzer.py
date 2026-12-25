@@ -1,8 +1,12 @@
+from datetime import date
+from ledgerleaf.analyzer import Transaction
 import csv
 import tempfile
 import unittest
 from pathlib import Path
-from ledgerleaf.analyzer import load_transactions, summarize, export_transactions
+from ledgerleaf.analyzer import (
+    load_transactions, summarize, export_transactions, filter_transactions
+)
 from ledgerleaf.rules import categorize
 
 class LedgerLeafTests(unittest.TestCase):
@@ -31,6 +35,18 @@ class LedgerLeafTests(unittest.TestCase):
             with target.open() as handle:
                 rows = list(csv.DictReader(handle))
             self.assertEqual(rows[0]["Category"], "Income")
+    def test_date_range_filter(self):
+        transactions = [
+            Transaction(date(2026, 1, 1), "Rent", -1000, "Housing"),
+            Transaction(date(2026, 1, 15), "Paycheck", 2000, "Income"),
+            Transaction(date(2026, 2, 1), "Groceries", -100, "Groceries"),
+        ]
 
+        result = filter_transactions(
+            transactions, "2026-01-10", "2026-01-31"
+        )
+
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0].description, "Paycheck")
 if __name__ == "__main__":
     unittest.main()
